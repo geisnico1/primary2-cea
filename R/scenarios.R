@@ -46,8 +46,6 @@ SCENARIOS <- list(
     p, c_biopsy_sys = BX_SYS[["office"]], c_biopsy_tgt = BX_TGT[["office"]]),
   "Hospital-outpatient biopsies only" = function(p) modify(
     p, c_biopsy_sys = BX_SYS[["hopd"]], c_biopsy_tgt = BX_TGT[["hopd"]]),
-  "Biopsy complications as transrectal (infection 1.5 %, retention 3.6 %)" = function(p) modify(
-    p, p_infect_hosp = 0.015, p_retention = 0.036),
   "PI-RADS 3 subgroup (csPCa 19.5 % vs 13.6 %, exploratory)" = function(p) modify(
     p, soc_p_cs = 29 / 149, pet_p_cs = 24 / 176),
   "PI-RADS 2 subgroup (csPCa 12.2 % vs 9.7 %, exploratory)" = function(p) modify(
@@ -57,11 +55,15 @@ SCENARIOS <- list(
   "No discounting" = function(p) modify(p, disc_c = 0, disc_e = 0),
   "5 % discounting" = function(p) modify(p, disc_c = 0.05, disc_e = 0.05),
   "Start age 70" = function(p) modify(p, start_age = 70),
-  "Metastatic cost US$45,400/y (Olsen 2023)" = function(p) modify(p, c_met_year = 45400),
-  "Metastatic cost US$98,000/y (ADT + ARSI)" = function(p) modify(p, c_met_year = 98000),
+  "Metastatic cost US$METLO/y (Olsen 2023)" = function(p) modify(p, c_met_year = C_MET_LO),
+  "Metastatic cost US$METHI/y (ADT + ARSI)" = function(p) modify(p, c_met_year = C_MET_HI),
+  "Prostate cancer-related treatment costs, per year (Karsh 2026)" = function(p) do.call(
+    modify, c(list(p), as.list(C_TX_PCA_YEAR))),
+  "Prostate cancer-related treatment costs, cumulative over follow-up (Karsh 2026)" = function(p) do.call(
+    modify, c(list(p), as.list(C_TX_PCA_CUM))),
   "Low-overtreatment management (ISUP 1: 95 % AS; ISUP 2: 40 % AS)" = function(p) modify(
     p, low_p_as = 0.95, int_p_as = 0.40),
-  "Additive utility decrements (subtracted from age-specific norms)" = function(p) modify(p, mult_decrements = FALSE),
+  "Multiplicative utility decrements (applied to age-specific norms)" = function(p) modify(p, mult_decrements = TRUE),
   "PSA-driven detection only during 3-year follow-up (thereafter csPCa 6.5 %/y, ISUP 1 2 %/y)" = function(p) modify(
     p, det_switch_year = 3),
   "Pessimistic composite for PSMA pathway" = function(p) modify(
@@ -72,8 +74,10 @@ SCENARIOS <- list(
     p, hr_und_int = 1.0, hr_und_high = 1.0, p_det_und_low = 0.02, late_keep = TRUE, c_pet = C_PET_LO,
     c_biopsy_sys = BX_SYS[["hopd"]], c_biopsy_tgt = BX_TGT[["hopd"]])
 )
-names(SCENARIOS) <- sub("US$LO", paste0("US$", fmt_usd0(C_PET_LO)), names(SCENARIOS), fixed = TRUE)
-names(SCENARIOS) <- sub("US$HI", paste0("US$", fmt_usd0(C_PET_HI)), names(SCENARIOS), fixed = TRUE)
+for (k in c("C_PET_LO US$LO", "C_PET_HI US$HI", "C_MET_LO US$METLO", "C_MET_HI US$METHI")) {
+  k <- strsplit(k, " ")[[1]]
+  names(SCENARIOS) <- sub(k[2], paste0("US$", fmt_usd0(get(k[1]))), names(SCENARIOS), fixed = TRUE)
+}
 
 # One-way ranges (low, high). "hr_und_cs" and "discount" are joint parameters.
 DSA_RANGES <- list(
@@ -102,19 +106,19 @@ DSA_RANGES <- list(
   u_met = c(0.55, 0.80),
   low_p_as = c(0.40, 0.80),
   int_p_as = c(0.05, 0.40),
-  c_met_year = c(45400, 98000),
-  c_as_year = c(800, 1500),
-  c_rp = c(12600, 23400),
-  c_rt = c(18300, 33900),
-  c_fu_year = c(700, 3000),
-  p_infect_hosp = c(0, 0.015),
-  c_infect_hosp = c(5900, 19100),
+  c_met_year = c(C_MET_LO, C_MET_HI),
+  c_as_year = to_2026(c(800, 1500), 2025),
+  c_rp = to_2026(c(0.7, 1.3) * KARSH_ALL[["c_rp"]], 2023),
+  c_rt = to_2026(c(0.7, 1.3) * KARSH_ALL[["c_rt"]], 2023),
+  c_fu_year = to_2026(c(700, 3000), 2025),
+  p_infect_hosp = c(0, 0.014),
+  c_infect_hosp = to_2026(c(8672, 19121), 2018),
   r_death_met = c(rate_from_cum(0.5, 6), rate_from_cum(0.5, 3)),
   discount = c(0, 0.05),
   p_upgrade_late = c(0, 0.50),
   p_rebx_neg = c(0, 0.5),
   p_as_to_tx = c(0.04, 0.10),
-  p_retention = c(0.005, 0.016),
+  p_retention = c(0.003, 0.016),
   bx_per_late_diag = c(1, 2)
 )
 

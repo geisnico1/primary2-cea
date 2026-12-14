@@ -1,6 +1,6 @@
-# Stage C: probabilistic sensitivity analysis vs Python model v6 (model_specification.md, section 12)
+# Stage C: probabilistic sensitivity analysis vs Python model v7 (model_specification.md, section 12)
 # (a) exact: R model on the Python draws; (b) R's own sampler vs theoretical moments;
-# (c) statistical: R's own PSA vs Python PSA. Takes about 2 minutes.
+# (c) statistical: R's own PSA vs Python PSA. Takes about 4 minutes.
 # Needs the Python draws and per-draw results (psa_draws.csv, psa.csv; see R/reference.R).
 
 PY_RESULTS <- REFS$results
@@ -30,6 +30,15 @@ testthat::test_that("(a) PSA summary and CEAC equal Python summary.json and ceac
   testthat::expect_equal(ce$p_pet_ce, ce_py$p_pet_ce, tolerance = 1e-12)
 })
 
+testthat::test_that("(a) PSA variants for the HR of undetected low-grade cancer equal Python (spec 12.1)", {
+  v <- psa_hr_variants(p0, X)
+  ref <- utils::read.csv(file.path(PY_RESULTS, "psa_hr_variants.csv"), check.names = FALSE)
+  testthat::expect_identical(v$variant, ref$variant)
+  testthat::expect_setequal(names(v), names(ref))
+  for (k in setdiff(names(ref), "variant"))
+    testthat::expect_lt(max(abs(v[[k]] - ref[[k]]) / pmax(abs(ref[[k]]), 1e-12)), 1e-9, label = k)
+})
+
 D <- sample_psa(p0, PSA_N, PSA_SEED_R)
 
 testthat::test_that("(b) R sampler matches the distributions of spec 12 (moments)", {
@@ -44,8 +53,7 @@ testthat::test_that("(b) R sampler matches the distributions of spec 12 (moments
   for (k in PSA_RATES) th[[k]] <- c(p0[[k]], 0.3 * p0[[k]])
   for (k in PSA_COSTS) th[[k]] <- c(p0[[k]], 0.2 * p0[[k]])
   th$hr_as_int <- ln(p0$hr_as_int, 0.25); th$hr_und_int <- ln(p0$hr_und_int, 0.245)
-  s <- 0.25; mh <- 2 * exp(s^2 / 2) * pnorm(s)
-  th$hr_und_low <- c(mh, sqrt(2 * exp(2 * s^2) * pnorm(2 * s) - mh^2))
+  th$hr_und_low <- ln(1, 0.314)
   th$pet_p_biopsy <- bt(165, 159); th$soc_share_high <- bt(16, 35); th$pet_share_high <- bt(14, 25)
   th$soc_p_cs <- bt(51, 243); th$soc_p_ins <- bt(105, 189)
   for (k in names(th)) {
@@ -56,7 +64,7 @@ testthat::test_that("(b) R sampler matches the distributions of spec 12 (moments
   testthat::expect_identical(D$hr_und_int, D$hr_und_high)
   testthat::expect_true(all(D$pet_p_cs <= D$soc_p_cs) && all(D$pet_p_ins <= D$soc_p_ins))
   testthat::expect_true(all(D$dur_as >= 1 & D$dur_as <= 20) && all(D$dur_post >= 0 & D$dur_post <= 25))
-  testthat::expect_true(all(D$hr_und_low >= 1))
+  testthat::expect_lt(abs(median(D$hr_und_low) - 1), 0.02)
 })
 
 testthat::test_that("(c) R's own PSA agrees statistically with the Python PSA", {

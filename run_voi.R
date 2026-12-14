@@ -1,7 +1,7 @@
 # Value of information (stage D) -> results/
 # Usage (from the R model folder):
 #   Rscript run_voi.R                  R's own PSA (run run_psa.R first)                 -> results/voi.csv
-#   Rscript run_voi.R --python-draws   PSA on the draws of model v6 (run_psa.R --python-draws first)
+#   Rscript run_voi.R --python-draws   PSA on the draws of the Python model (run_psa.R --python-draws first)
 #                                                                                         -> results/voi_python_draws.csv
 # About 3 minutes (21 GAM fits); needs mgcv.
 .libPaths(c(Sys.getenv("R_LIBS_USER"), .libPaths()))

@@ -9,6 +9,7 @@ base <- compare_strategies(p0)
 
 dir.create("results", showWarnings = FALSE)
 out <- function(x, f) utils::write.csv(x, file.path("results", f), row.names = FALSE, fileEncoding = "UTF-8")
+out(det$strategies, "base_case_strategies.csv")
 out(det$scenarios, "scenarios.csv")
 out(det$dsa, "dsa.csv")
 out(det$qaly_decomposition, "qaly_decomposition.csv")
@@ -24,6 +25,7 @@ summary <- list(base = fmt_result(base),
                                            c_tx_later = "c_tx_later", c_met = "c_met", c_eol = "c_eol",
                                            c_psafu = "c_psafu"), function(k) c(base$soc[[k]], base$pet[[k]])),
                 threshold_price = as.list(det$threshold_price),
+                tx_cost_breakeven = as.list(det$tx_cost_breakeven),
                 dsa_min_nmb = min(det$dsa$nmb_lo, det$dsa$nmb_hi),
                 hr_roots = as.list(det$hr_roots), six_month = as.list(det$six_month),
                 vs_random = det$vs_random, validation = det$validation)

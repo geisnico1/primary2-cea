@@ -4,6 +4,8 @@
 PSA_N <- 10000
 PSA_SEED_R <- 20261118   # R's own seed; R cannot reproduce numpy draws (spec 12)
 
+SD_HR_LOW <- 0.314       # HR undetected low-grade cancer: log-normal, median 1.0, ln(1.85) / 1.96
+
 # ---- helper distributions, parameterised by mean m and SD s ----
 r_beta_ms <- function(n, m, s) {
   s <- min(s, 0.98 * sqrt(m * (1 - m)))
@@ -42,7 +44,7 @@ sample_psa <- function(p0, n, seed) {
   d$u_base <- r_beta_ms(n, p0$u_base, 0.03)
   d$u_met <- r_beta_ms(n, p0$u_met, 0.06)
   d$hr_as_int <- r_lnorm_med(n, p0$hr_as_int, 0.25)
-  d$hr_und_low <- exp(abs(rnorm(n, 0, 0.25)))       # half-normal on the log scale, >= 1
+  d$hr_und_low <- r_lnorm_med(n, p0$hr_und_low, SD_HR_LOW)
   hr_cs <- r_lnorm_med(n, p0$hr_und_int, 0.245)
   d$hr_und_int <- hr_cs; d$hr_und_high <- hr_cs
   for (k in PSA_RATES) d[[k]] <- r_gamma_ms(n, p0[[k]], 0.3 * p0[[k]])
@@ -83,4 +85,31 @@ psa_summary <- function(psa) {
 ceac_table <- function(psa) {
   w <- seq(0, 300000, by = 10000)
   data.frame(wtp = w, p_pet_ce = sapply(w, function(x) mean(psa$d_qaly * x - psa$d_cost > 0)))
+}
+
+# ---- 12.1 alternative assumptions for the HR of undetected low-grade cancer ----
+# All other draws unchanged; same standard normal deviate z in all variants (common random numbers).
+PSA_HR_VARIANTS <- list(
+  "Log-normal, median 1.0, SD 0.314 (base case)" = function(z) exp(SD_HR_LOW * z),
+  "Log-normal, median 1.0, SD 0.25" = function(z) exp(0.25 * z),
+  "Log-normal, median 1.0, SD 0.54" = function(z) exp(0.54 * z),
+  "Log-normal, median 1.35 (PIVOT low risk), SD 0.54" = function(z) exp(0.54 * z) / 0.74,
+  "Half-normal on the log scale, SD 0.25 (version 6)" = function(z) exp(abs(0.25 * z)),
+  "Fixed HR 1.0" = function(z) rep(1.0, length(z)),
+  "Fixed HR 1.35" = function(z) rep(1.35, length(z)),
+  "Fixed HR 1.5" = function(z) rep(1.5, length(z)),
+  "Fixed HR 2.0" = function(z) rep(2.0, length(z))
+)
+
+psa_hr_variants <- function(p0, draws, cores = if (.Platform$OS.type == "unix") parallel::detectCores() else 1L) {
+  z <- log(draws$hr_und_low) / SD_HR_LOW
+  rows <- parallel::mclapply(names(PSA_HR_VARIANTS), function(nm) {
+    d <- draws; d$hr_und_low <- PSA_HR_VARIANTS[[nm]](z)
+    s <- psa_summary(run_psa(p0, d))
+    data.frame(variant = nm, mean_hr = mean(d$hr_und_low), mean_d_cost = s$mean_d_cost, mean_d_qaly = s$mean_d_qaly,
+               d_cost_lo = s$ci_d_cost[1], d_cost_hi = s$ci_d_cost[2], d_qaly_lo = s$ci_d_qaly[1],
+               d_qaly_hi = s$ci_d_qaly[2], p_ce_50k = s$p_ce_50k, p_ce_100k = s$p_ce_100k, p_ce_150k = s$p_ce_150k,
+               p_dq_pos = s$p_dq_pos, p_dc_neg = s$p_dc_neg)
+  }, mc.cores = cores, mc.preschedule = FALSE)
+  do.call(rbind, rows)
 }

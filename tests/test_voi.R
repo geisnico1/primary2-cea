@@ -1,4 +1,4 @@
-# Stage D: value of information vs Python model v6 (model_specification.md, section 13)
+# Stage D: value of information vs Python model v7 (model_specification.md, section 13)
 # Uses the Python PSA draws and per-draw results (see R/reference.R); the R model reproduces these per-draw
 # results exactly (test_psa.R), so this file tests the VOI method only. EVPPI at US$100,000/QALY, about 1 min.
 

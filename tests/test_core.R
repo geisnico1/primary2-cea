@@ -1,4 +1,4 @@
-# Stage A: R model core vs Python model v6 (model_specification.md, sections 14 and 15)
+# Stage A: R model core vs Python model v7 (model_specification.md, sections 14 and 15)
 # Run from the R model folder:  Rscript tests/run_tests.R
 
 PY_RESULTS <- REFS$results
@@ -41,10 +41,10 @@ testthat::test_that("decision tree matches reference values (spec 15)", {
     for (k in names(ref[[s]])) testthat::expect_equal(dt$v[[k]], ref[[s]][[k]], tolerance = 1e-11, label = paste(s, k))
     testthat::expect_equal(sum(dt$v[setdiff(names(dt$v), names(ref[[s]]))]), 0)
   }
-  testthat::expect_equal(decision_tree(p0, "SOC")$info$c_diag, 2759.095, tolerance = 1e-12)
-  testthat::expect_equal(decision_tree(p0, "PET")$info$c_diag, 5477.420810, tolerance = 1e-9)
-  testthat::expect_equal(decision_tree(p0, "SOC")$dq, 0.0151422245, tolerance = 1e-9)
-  testthat::expect_equal(decision_tree(p0, "PET")$dq, 0.0075798302, tolerance = 1e-9)
+  testthat::expect_equal(decision_tree(p0, "SOC")$info$c_diag, 2703.026358843739, tolerance = 1e-12)
+  testthat::expect_equal(decision_tree(p0, "PET")$info$c_diag, 5448.8673355222745, tolerance = 1e-9)
+  testthat::expect_equal(decision_tree(p0, "SOC")$dq, 0.0150062245, tolerance = 1e-9)
+  testthat::expect_equal(decision_tree(p0, "PET")$dq, 0.0075105710, tolerance = 1e-9)
 })
 
 testthat::test_that("Markov trace matches reference values (spec 15)", {

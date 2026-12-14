@@ -196,6 +196,26 @@ vs_random <- function(p0) {
        rnd_det_cs = p0$pet_p_biopsy * p0$soc_p_cs, rnd_det_ins = p0$pet_p_biopsy * p0$soc_p_ins)
 }
 
+# ---- 11.10 absolute results per strategy ----
+strategy_table <- function(p) {
+  r <- compare_strategies(p); u <- compare_strategies(modify(p, disc_c = 0, disc_e = 0))
+  one <- function(a, b) c(cost = a$cost, qaly = a$qaly, ly = a$ly, cost_undisc = b$cost, qaly_undisc = b$qaly,
+                          ly_undisc = b$ly, met = a$met, pca_death = a$pca_death, biopsies_initial = a$n_bx,
+                          det_cs = a$det_cs, det_ins = a$det_ins, treated_now = a$treated_now,
+                          tx_later = a$tx_later, late_diag = a$late_diag)
+  s <- one(r$soc, u$soc); e <- one(r$pet, u$pet)
+  data.frame(strategy = c("Systematic biopsy", "PSMA PET/CT pathway", "Difference"), rbind(s, e, e - s),
+             row.names = NULL)
+}
+
+# ---- 11.11 break-even treatment cost ----
+tx_cost_breakeven <- function(p, extra = character(0)) {
+  keys <- c(TX_COSTS, extra)
+  f <- function(k) { q <- p; q[keys] <- lapply(p[keys], function(v) k * v); compare_strategies(q)$d_cost }
+  if (f(0) * f(2) > 0) return(NA_real_)
+  uniroot(f, c(0, 2), tol = 1e-13)$root
+}
+
 # ---- section 14: verification checks not covered by stage A ----
 validation_extra <- function(p0) {
   # V5
@@ -238,6 +258,8 @@ run_deterministic <- function(p0) {
   list(
     threshold_price = setNames(sapply(WTP_LIST, function(w) threshold_price(p0, w)),
                                format(WTP_LIST, scientific = FALSE, trim = TRUE)),
+    strategies = strategy_table(p0),
+    tx_cost_breakeven = c(episode = tx_cost_breakeven(p0), episode_and_followup = tx_cost_breakeven(p0, "c_fu_year")),
     qaly_decomposition = qaly_decomposition(p0),
     scenarios = scenario_table(p0),
     dsa = dsa_table(p0),

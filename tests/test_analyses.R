@@ -1,4 +1,4 @@
-# Stage B: deterministic analyses vs Python model v6 (model_specification.md, sections 11 and 14)
+# Stage B: deterministic analyses vs Python model v7 (model_specification.md, sections 11 and 14)
 # Run from the R model folder:  Rscript tests/run_tests.R
 
 PY_RESULTS <- REFS$results
@@ -46,13 +46,19 @@ testthat::test_that("threshold payments (spec 11.1)", {
   testthat::expect_equal(det$threshold_price[["100000"]], p0$c_pet + base$nmb100, tolerance = 1e-9)
 })
 
+testthat::test_that("absolute results per strategy and break-even treatment cost (spec 11.10, 11.11)", {
+  expect_table(det$strategies, read_py("base_case_strategies.csv"), "strategy", label = "strategies")
+  for (k in names(py$tx_cost_breakeven))
+    testthat::expect_lte(abs(det$tx_cost_breakeven[[k]] - py$tx_cost_breakeven[[k]]), 1e-9, label = k)
+})
+
 testthat::test_that("QALY decomposition (spec 11.2)", {
   expect_table(det$qaly_decomposition, read_py("qaly_decomposition.csv"), "component", label = "decomp")
 })
 
-testthat::test_that("42 scenarios plus base case (spec 11.3)", {
+testthat::test_that("43 scenarios plus base case (spec 11.3)", {
   pyt <- read_py("scenarios.csv")
-  testthat::expect_equal(nrow(det$scenarios), 43)
+  testthat::expect_equal(nrow(det$scenarios), 44)
   testthat::expect_identical(det$scenarios$scenario, pyt$scenario)   # names and order
   expect_table(det$scenarios, pyt, "scenario", thr_cols = c("thr100", "thr150"), label = "scenarios")
 })
