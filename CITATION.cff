@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this model, please cite the article (details will be added on publication)."
+title: "PRIMARY2 cost-effectiveness model: PSMA PET/CT-directed versus systematic prostate biopsy"
+type: software
+version: "6.0.0"
+date-released: "2026-11-10"
+license: MIT
+authors:
+  - family-names: Geis
+    given-names: Nicolas
+  - family-names: Escher
+    given-names: Felix
+keywords:
+  - cost-effectiveness analysis
+  - PSMA PET/CT
+  - prostate cancer
+  - Markov model

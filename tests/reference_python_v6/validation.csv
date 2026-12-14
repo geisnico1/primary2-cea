@@ -1,0 +1,14 @@
+check,expected,result,passed
+V1 Identical strategies give zero incremental cost and QALYs,0 / 0,0.00e+00 / 0.00e+00,True
+V2 Markov trace sums to 1 in every cycle; no negative occupancy,|1 - sum| < 1e-12; min >= 0,max |1 - sum| = 4.4e-16; min = 0.0e+00,True
+V3 Cancer-free cohort aged 61: model life expectancy vs US life table 2023,21.087 years,21.087 years,True
+"V4 Increasing the PET/CT payment by US$1,000 increases the incremental cost by US$1,000",1000.0,1000.0000,True
+V5 Metastases in the PSMA arm increase monotonically with the HR for missed csPCa; reference arm unaffected,increasing; constant,"53.83, 54.57, 55.07, 56.23, 58.32 per 1,000; reference 52.95 vs 52.95",True
+V6 Equal detection in both arms gives equal metastatic and prostate cancer deaths,0 / 0,"0.00e+00 / 0.00e+00 per 1,000",True
+V7 QALY components add up to the total QALY difference,0.053087,0.053087,True
+E1 15-year metastasis after treatment of ISUP 2 cancer (no competing mortality),9.0 % (input),9.0 %,True
+E2 15-year metastasis after treatment of ISUP >= 3 cancer (no competing mortality),20.0 % (input),20.0 %,True
+"E3 Men starting active surveillance who received radical treatment within 15 years (age 61, competing mortality)",ProtecT active monitoring: 61.1 % by end of follow-up (median 15 years) [22],58.3 %,
+E4 Median time to diagnosis of missed csPCa (25 %/year),2-3 years under PSA follow-up (assumption),2.41 years,
+E5 Cross-validation: inputs of Privé et al. for undetected cancer,"borderline cost-effectiveness reported by Privé et al. (PI-RADS 3: EUR 56,700-93,212/QALY)","ICER US$149,765/QALY",
+"E6 Diagnosis of previously missed csPCa among PSMA-pathway men without an initial cancer diagnosis, within 3 / 5 years (new cancers not modelled)",about 3 % within 3 years (Hamm 2025) and 8 % within 5 years (Ng 2026) after biopsy was omitted or negative in MRI-directed pathways,4.0 % / 5.2 %,
