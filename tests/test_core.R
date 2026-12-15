@@ -1,4 +1,4 @@
-# Stage A: R model core vs Python model v7 (model_specification.md, sections 14 and 15)
+# Stage A: R model core vs Python model (model_specification.md, sections 14 and 15)
 # Run from the R model folder:  Rscript tests/run_tests.R
 
 PY_RESULTS <- REFS$results
@@ -17,8 +17,11 @@ testthat::test_that("derived costs (spec 3.7, 3.8)", {
   expect_rel(C_PET, 4180.96)
   expect_rel(C_PET_LO, 3382.98)
   expect_rel(C_PET_HI, 7443.115)
-  expect_rel(C_BX_SYS, 2674.695)
-  expect_rel(C_BX_TGT, 2461.377590909091)
+  expect_rel(C_BX_SYS, 2124.855)
+  expect_rel(C_BX_TGT, 2048.788818181818)
+  # pathology per specimen (scenario; base case of version 7.0)
+  expect_rel(BX_PER_SPECIMEN$mean_sys, 2674.695)
+  expect_rel(BX_PER_SPECIMEN$mean_tgt, 2461.377590909091)
 })
 
 testthat::test_that("state space has 56 states in the specified order", {
@@ -41,10 +44,10 @@ testthat::test_that("decision tree matches reference values (spec 15)", {
     for (k in names(ref[[s]])) testthat::expect_equal(dt$v[[k]], ref[[s]][[k]], tolerance = 1e-11, label = paste(s, k))
     testthat::expect_equal(sum(dt$v[setdiff(names(dt$v), names(ref[[s]]))]), 0)
   }
-  testthat::expect_equal(decision_tree(p0, "SOC")$info$c_diag, 2703.026358843739, tolerance = 1e-12)
-  testthat::expect_equal(decision_tree(p0, "PET")$info$c_diag, 5448.8673355222745, tolerance = 1e-9)
-  testthat::expect_equal(decision_tree(p0, "SOC")$dq, 0.0150062245, tolerance = 1e-9)
-  testthat::expect_equal(decision_tree(p0, "PET")$dq, 0.0075105710, tolerance = 1e-9)
+  testthat::expect_equal(decision_tree(p0, "SOC")$info$c_diag, 2150.520908722084, tolerance = 1e-12)
+  testthat::expect_equal(decision_tree(p0, "PET")$info$c_diag, 5237.39527758995, tolerance = 1e-9)
+  testthat::expect_equal(decision_tree(p0, "SOC")$dq, 0.0149757622, tolerance = 1e-9)
+  testthat::expect_equal(decision_tree(p0, "PET")$dq, 0.0074950578, tolerance = 1e-9)
 })
 
 testthat::test_that("Markov trace matches reference values (spec 15)", {

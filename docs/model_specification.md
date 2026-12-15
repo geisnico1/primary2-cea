@@ -1,8 +1,8 @@
 # PRIMARY2 cost-effectiveness model – implementation specification
 
-Version: describes model **v7** (14 Dec 2026). Section 17 lists the changes from v6.
+Version: describes model **v7.1** (14 Dec 2026). Section 17 lists the changes from v6, section 18 those from v7.
 Purpose: a language-independent description of the model. The model is implemented twice, in R and in Python
-(double programming); the Python results are the reference for the tests (`tests/reference_python_v7/`; the Python
+(double programming); the Python results are the reference for the tests (`tests/reference_python/`; the Python
 code is not part of the public repository).
 
 ## 0. How to use this document
@@ -62,7 +62,7 @@ code is not part of the public repository).
 | Name | Value | Meaning |
 |---|---|---|
 | `p_infect_hosp` | 1/920 | Infection with hospitalisation (ProBE-PC 1/367, NORAPP 0/553) |
-| `p_retention` | 0.015 | Urinary retention |
+| `p_retention` | 23/2055 | Urinary retention, pooled: ProBE-PC 1/367, Jacewicz 2024 2/401, Stefanova 2019 20/1287 |
 | `p_ed_visit` | 4/367 | Emergency department visit (ProBE-PC: 3 for infection, 1 other) |
 
 ### 3.3 Management
@@ -136,8 +136,8 @@ is the first half of 2026 and CPI_y the mean of the two semiannual values of yea
 | Name | Value | Meaning |
 |---|---|---|
 | `c_pet` | 4180.96 (derived, 3.7) | PSMA PET/CT payment |
-| `c_biopsy_sys` | 2674.695 (derived, 3.8) | Systematic biopsy episode |
-| `c_biopsy_tgt` | 2461.377590909091 (derived, 3.8) | Biopsy episode, PSMA arm |
+| `c_biopsy_sys` | 2124.855 (derived, 3.8) | Systematic biopsy episode |
+| `c_biopsy_tgt` | 2048.788818181818 (derived, 3.8) | Biopsy episode, PSMA arm |
 | `c_infect_hosp` | 10940 | Infection hospitalisation = to_2026(8959, 2018); Gross 2019, Table 1 (price year not stated, 2018 assumed) |
 | `c_retention` | 700 | Urinary retention |
 | `c_ed_visit` | 545 | Emergency department visit |
@@ -148,7 +148,7 @@ is the first half of 2026 and CPI_y the mean of the two semiannual values of yea
 | `c_rt` | 26530 | Radiotherapy episode (ISUP 1–2) = to_2026(24604, 2023); Karsh 2026 |
 | `c_rp_high` | 25690 | Prostatectomy episode (ISUP ≥3) = to_2026(23820, 2023); Karsh 2026 |
 | `c_rt_adt` | 37140 | Radiotherapy + ADT episode (ISUP ≥3) = to_2026(34441, 2023); Karsh 2026 |
-| `c_fu_year` | 2030 | Follow-up after treatment, years 2 … dp+1 (per year) = to_2026(1776, 2020); Yun 2023 |
+| `c_fu_year` | 1540 | Follow-up after treatment, years 2 … dp+1 (per year) = to_2026(1353, 2020); Yun 2023, Table 2 |
 | `c_met_year` | 71400 | Metastatic disease (per year) = to_2026(70000, 2025); assumption between Olsen 2023 and Kunst 2025 |
 | `c_eol_pca` | 10200 | One-off cost at prostate cancer death = to_2026(10000, 2025); assumption |
 | `c_psa_fu_year` | 450 | PSA follow-up per year for men without a cancer diagnosis |
@@ -182,15 +182,20 @@ Derived treatment quantities (`tx`):
 
 ### 3.8 Biopsy episode costs (CY2026 payments)
 
-Per site of service (pathology specimens: systematic 14, targeted 11):
-- Systematic: office = 652.32 + 81.16 + 14 × 70.14; ASC = 1723 + 188.38 + 47.10 + 14 × 70.14;
-  HOPD = 3601 + 188.38 + 47.10 + 14 × 35.07.
-- Targeted only: office = 606.89 + 11 × 70.14; ASC = 1723 + 157.99 + 11 × 70.14;
-  HOPD = 3601 + 157.99 + 11 × 35.07.
+Pathology: Medicare pays one unit of HCPCS G0416 per patient for all prostate needle biopsy specimens, whatever their
+number (CMS NCCI Policy Manual 2026, chapter 10, section L.10): 356.72 (global), 167.34 (professional component, hospital
+outpatient; the technical component is packaged).
+
+Per site of service:
+- Systematic: office = 652.32 + 81.16 + 356.72; ASC = 1723 + 188.38 + 47.10 + 356.72;
+  HOPD = 3601 + 188.38 + 47.10 + 167.34.
+- Targeted only: office = 606.89 + 356.72; ASC = 1723 + 157.99 + 356.72; HOPD = 3601 + 157.99 + 167.34.
 - PSMA-arm episode per site = (1 − s) × targeted-only + s × systematic, with s = (28 + 7 + 7)/165.
 - Site mix: office 0.5, ASC 0.25, HOPD 0.25. `c_biopsy_sys` and `c_biopsy_tgt` are the mix-weighted means.
-- Resulting values: systematic office 1,715.44 / ASC 2,940.44 / HOPD 4,327.46; PSMA arm office
-  1,464.2143636… / ASC 2,725.8161818… / HOPD 4,191.2654545….
+- Resulting values: systematic office 1,090.20 / ASC 2,315.20 / HOPD 4,003.82; PSMA arm office
+  995.8329090… / ASC 2,257.4347272… / HOPD 3,946.0547272….
+- Scenario 28 (pathology per specimen, as some commercial payers do): replace 356.72 / 167.34 by n × 70.14 / n × 35.07
+  (CPT 88305) with n = 14 (systematic) or 11 (targeted): mix-weighted means 2,674.695 and 2,461.377590909091.
 
 ### 3.9 Life table
 
@@ -374,7 +379,7 @@ Post-recovery years 2–10 (du_tx_longterm). For each group: loss_s = QALY with 
 contribution = loss_SOC − loss_PET. Additional rows: "Survival and metastatic disease" = QALYs with all
 groups set to 0 (contribution PET − SOC), and "Total" = base QALYs (contribution PET − SOC).
 
-### 11.3 Scenarios (43 plus base case)
+### 11.3 Scenarios (45 plus base case)
 Each scenario modifies the base parameters as listed; output per scenario: the `fmt` set (11.9) plus
 `thr100`, `thr150` (11.1).
 
@@ -408,22 +413,24 @@ Each scenario modifies the base parameters as listed; output per scenario: the `
 | 25 | Highest-paid agent | c_pet = C_PET_HI |
 | 26 | Office-based biopsies only | c_biopsy_sys = systematic office, c_biopsy_tgt = PSMA-arm office |
 | 27 | Hospital-outpatient biopsies only | c_biopsy_sys = systematic HOPD, c_biopsy_tgt = PSMA-arm HOPD |
-| 28 | PI-RADS 3 subgroup | soc_p_cs = 29/149, pet_p_cs = 24/176 |
-| 29 | PI-RADS 2 subgroup | soc_p_cs = 22/180, pet_p_cs = 15/155 |
-| 30 | 2-year horizon | max_age = start_age + 2 |
-| 31 | 10-year horizon | max_age = start_age + 10 |
-| 32 | No discounting | disc_c = disc_e = 0 |
-| 33 | 5% discounting | disc_c = disc_e = 0.05 |
-| 34 | Start age 70 | start_age = 70 |
-| 35 | Metastatic cost 53,920 | c_met_year = C_MET_LO |
-| 36 | Metastatic cost 99,790 | c_met_year = C_MET_HI |
-| 37 | Prostate cancer-related treatment costs, per year | c_rp, c_rt, c_rp_high, c_rt_adt = C_TX_PCA_YEAR |
-| 38 | Prostate cancer-related treatment costs, cumulative | c_rp, c_rt, c_rp_high, c_rt_adt = C_TX_PCA_CUM (c_fu_year unchanged) |
-| 39 | Low-overtreatment management | low_p_as = 0.95, int_p_as = 0.40 |
-| 40 | Multiplicative utility decrements | mult_decrements = TRUE |
-| 41 | Detection only during 3-year follow-up | det_switch_year = 3 |
-| 42 | Pessimistic composite | hr_und_low = 1.85, hr_und_int = hr_und_high = 3.0, p_det_und_low = 0.20, du_as = 0, du_tx_longterm = 0.02, p_det_und_cs = 0.065, p_upgrade_late = 0.5, c_pet = C_PET_HI, biopsy costs office (as 26), bx_per_late_diag = 2 |
-| 43 | Optimistic composite | hr_und_int = hr_und_high = 1.0, p_det_und_low = 0.02, late_keep = TRUE, c_pet = C_PET_LO, biopsy costs HOPD (as 27) |
+| 28 | Pathology paid per specimen (CPT 88305) | c_biopsy_sys = 2674.695, c_biopsy_tgt = 2461.377590909091 (3.8) |
+| 29 | PI-RADS 3 subgroup | soc_p_cs = 29/149, pet_p_cs = 24/176 |
+| 30 | PI-RADS 2 subgroup | soc_p_cs = 22/180, pet_p_cs = 15/155 |
+| 31 | 2-year horizon | max_age = start_age + 2 |
+| 32 | 10-year horizon | max_age = start_age + 10 |
+| 33 | No discounting | disc_c = disc_e = 0 |
+| 34 | 5% discounting | disc_c = disc_e = 0.05 |
+| 35 | Start age 70 | start_age = 70 |
+| 36 | Metastatic cost 53,920 | c_met_year = C_MET_LO |
+| 37 | Metastatic cost 99,790 | c_met_year = C_MET_HI |
+| 38 | Prostate cancer-related treatment costs, per year | c_rp, c_rt, c_rp_high, c_rt_adt = C_TX_PCA_YEAR |
+| 39 | Prostate cancer-related treatment costs, cumulative | c_rp, c_rt, c_rp_high, c_rt_adt = C_TX_PCA_CUM (c_fu_year unchanged) |
+| 40 | Follow-up cost after treatment, Yun supplement | c_fu_year = to_2026(1776, 2020) = 2030 |
+| 41 | Low-overtreatment management | low_p_as = 0.95, int_p_as = 0.40 |
+| 42 | Multiplicative utility decrements | mult_decrements = TRUE |
+| 43 | Detection only during 3-year follow-up | det_switch_year = 3 |
+| 44 | Pessimistic composite | hr_und_low = 1.85, hr_und_int = hr_und_high = 3.0, p_det_und_low = 0.20, du_as = 0, du_tx_longterm = 0.02, p_det_und_cs = 0.065, p_upgrade_late = 0.5, c_pet = C_PET_HI, biopsy costs office (as 26), bx_per_late_diag = 2 |
+| 45 | Optimistic composite | hr_und_int = hr_und_high = 1.0, p_det_und_low = 0.02, late_keep = TRUE, c_pet = C_PET_LO, biopsy costs HOPD (as 27) |
 
 Scenario names in the output must match `results/scenarios.csv` exactly (copy them from there).
 
@@ -437,7 +444,7 @@ swing, descending. `dsa_min_nmb` = smallest of all nmb_lo and nmb_hi.
 | c_pet | C_PET_LO | C_PET_HI |
 | c_biopsy_sys | systematic office | systematic HOPD |
 | c_biopsy_tgt | PSMA-arm office | PSMA-arm HOPD |
-| pet_p_cs | 0.0923 | 0.1535 |
+| pet_p_cs | 0.0893 | 0.1603 |
 | soc_p_cs | 0.1341 | 0.2212 |
 | pet_p_ins | 0.1077 | 0.1842 |
 | soc_p_ins | 0.3047 | 0.4132 |
@@ -560,7 +567,7 @@ read `psa_draws.csv`. R's own draws: seed 20261118 (Mersenne-Twister, inversion,
 results reported in the manuscript are those of R's own draws.
 
 ### 12.1 Alternative assumptions for the HR of undetected low-grade cancer
-The PSA is repeated with `hr_und_low` replaced and all other draws unchanged. With z = ln(hr_und_low draw)/0.314:
+The probabilistic analysis is repeated with `hr_und_low` replaced and all other draws unchanged. With z = ln(hr_und_low draw)/0.314:
 exp(0.25 z); exp(0.54 z); exp(0.54 z)/0.74 (median 1.35); exp(|0.25 z|) (half-normal, v6); fixed 1.0, 1.35, 1.5 and
 2.0. Output: mean HR and the summary measures above, per variant (`psa_hr_variants.csv`).
 
@@ -578,7 +585,7 @@ exp(0.25 z); exp(0.54 z); exp(0.54 z)/0.74 (median 1.35); exp(|0.25 z|) (half-no
   - Metastasis and survival rates: r_met_low, r_met_int, r_met_high, r_death_met, hr_as_int
   - Treatment allocation: low_p_as, int_p_as, p_rp_given_tx, high_p_rp, p_as_to_tx
   - Utilities and decrement durations: du_as, dur_as, du_tx_year1_rp, du_tx_year1_rt, du_adt, du_tx_longterm, dur_post, du_biopsy, du_diag, u_base, u_met
-  - Costs: c_pet, c_biopsy_sys, c_biopsy_tgt, c_as_year1, c_as_year, c_rp, c_rt, c_rt_adt, c_fu_year, c_met_year, c_eol_pca, c_psa_fu_year
+  - Costs: c_pet, c_biopsy_sys, c_biopsy_tgt, c_as_year1, c_as_year, c_as_late, c_rp, c_rt, c_rp_high, c_rt_adt, c_fu_year, c_met_year, c_eol_pca, c_psa_fu_year
   - Biopsy complications: p_infect_hosp, p_retention, p_ed_visit, du_infect, du_retention, c_infect_hosp, c_retention, c_ed_visit
 
 ## 14. Verification checks (to be reproduced in R)
@@ -598,7 +605,7 @@ exp(0.25 z); exp(0.54 z); exp(0.54 z)/0.74 (median 1.35); exp(|0.25 z|) (half-no
 | E5 | ICER with the Privé et al. HRs (scenario 8) | report |
 | E6 | PET strategy, base: cumulative diagnoses of missed csPCa (INT_UND → {INT_AS_1, INT_TX_1, HIGH_TX_1} + HIGH_UND → HIGH_TX_1) over 3 and 5 cycles, divided by the time-0 share in UNDIAG | report |
 
-## 15. Reference values (Python v7, base case)
+## 15. Reference values (Python v7.1, base case)
 
 Decision tree (time 0):
 
@@ -608,9 +615,9 @@ Decision tree (time 0):
 | LOW_UND / INT_UND / HIGH_UND | 0 / 0 / 0 | 0.215167548501 / 0.04188712522 / 0.011211892164 |
 | LOW_AS_1 / INT_AS_1 | 0.214285714286 / 0.02380952381 | 0.085185185185 / 0.015432098765 |
 | LOW_TX_1 / INT_TX_1 / HIGH_TX_1 | 0.142857142857 / 0.095238095238 / 0.054421768707 | 0.056790123457 / 0.061728395062 / 0.043209876543 |
-| c_diag | 2,703.026359 | 5,448.867336 |
-| c0 (incl. immediate treatment) | 9,488.805270 | 9,307.244619 |
-| dq0 | 0.0150062245 | 0.0075105710 |
+| c_diag | 2,150.520909 | 5,237.395278 |
+| c0 (incl. immediate treatment) | 8,936.299820 | 9,095.772562 |
+| dq0 | 0.0149757622 | 0.0074950578 |
 
 Selected trace values:
 
@@ -627,22 +634,22 @@ Totals:
 
 | | SOC | PET |
 |---|---|---|
-| cost | 33,619.135573 | 33,177.467479 |
-| qaly | 11.41111857 | 11.47728553 |
+| cost | 31,674.875396 | 31,846.862081 |
+| qaly | 11.41114903 | 11.47730538 |
 | ly (discounted) | 14.67697807 | 14.66694566 |
 | met | 0.05295471 | 0.05456939 |
 | pca_death | 0.03902780 | 0.04030958 |
 | tx_later | 0.16404508 | 0.20711042 |
 | late_diag | 0.00000000 | 0.17412098 |
 | c_as | 1,683.545284 | 1,129.533269 |
-| c_fu | 6,469.285182 | 4,797.830088 |
+| c_fu | 5,077.530455 | 3,757.366563 |
 | c_met | 12,258.633758 | 12,692.179664 |
 | c_tx_later | 2,857.544647 | 3,682.614441 |
 | c_eol | 262.427184 | 271.815548 |
-| c_psafu | 598.894249 | 1,296.249850 |
+| c_psafu | 598.894249 | 1,217.580034 |
 
-d_cost = -441.66809410; d_qaly = 0.066166956785; NMB100 = 7058.36377257; threshold payments
-7,930.98 / 11,239.32 / 14,547.67 (Brent, tolerance US$1). Full reference outputs: `tests/reference_python_v7/`.
+d_cost = 171.98668458; d_qaly = 0.066156345145; NMB100 = 6443.64782995; threshold payments
+7,316.79 / 10,624.61 / 13,932.43 (Brent, tolerance US$1). Full reference outputs: `tests/reference_python/`.
 
 ## 16. Observations (for discussion, not changed)
 
@@ -663,7 +670,7 @@ d_cost = -441.66809410; d_qaly = 0.066166956785; NMB100 = 7058.36377257; thresho
 6. **Repeat biopsies of PET-negative men** (`p_rebx_neg`) apply to `1 − n_bx` of the PET arm, i.e. also to the
    PET-positive men who were not biopsied (only in the ITT scenario relevant) and not to unbiopsied SOC men
    in the ITT scenario, although the Methods say these are "followed up similarly to PET-negative men".
-7. **Integer durations in the PSA.** `dur_as` and `dur_post` are drawn continuously but rounded to integers
+7. **Integer durations in the probabilistic analysis.** `dur_as` and `dur_post` are drawn continuously but rounded to integers
    in the model, so the outcome is a step function of these parameters (relevant for EVPPI of the utility
    group only).
 8. **Threshold payment** uses a root finder with tolerance US$1; since costs are linear in `c_pet`, the closed
@@ -672,7 +679,7 @@ d_cost = -441.66809410; d_qaly = 0.066166956785; NMB100 = 7058.36377257; thresho
    emergency visits without a QALY loss.
 10. **ED visits** after biopsy carry a cost but no QALY loss (infection and retention do); consistent with
     Table 2? To be confirmed.
-11. **Standard errors in the PSA** follow the general rule (25% of the mean for probabilities), also for
+11. **Standard errors in the probabilistic analysis** follow the general rule (25% of the mean for probabilities), also for
    `p_infect_hosp`, although 1 event in 920 men is much less certain. The effect on the results is negligible.
 
 ## 17. Changes from v6
@@ -687,8 +694,21 @@ d_cost = -441.66809410; d_qaly = 0.066166956785; NMB100 = 7058.36377257; thresho
 | 6 | Urinary retention, lower limit | 0.5% | 0.3% (base case 1.5% unchanged) |
 | 7 | Infection hospitalisation cost | US$9,000 (5,900–19,100) | US$10,940 (10,590–23,360) |
 | 8 | Metastatic disease, range | US$45,400–98,000 | US$53,920–99,790 (both inflated) |
-| 9 | PSA, HR of undetected low-grade cancer | half-normal on the log scale, SD 0.25, ≥1 | log-normal, median 1.0, SD 0.314 |
+| 9 | Probabilistic analysis, HR of undetected low-grade cancer | half-normal on the log scale, SD 0.25, ≥1 | log-normal, median 1.0, SD 0.314 |
 | 10 | Scenarios | 42 | 43: transrectal complication rates removed, two with prostate cancer-related treatment costs added |
 | 11 | New outputs | – | 11.10, 11.11, 12.1 |
+
+Model structure, all other inputs and the random seeds are unchanged.
+
+## 18. Changes from v7 (v7.1)
+
+| # | Change | v7 | v7.1 |
+|---|---|---|---|
+| 1 | Pathology payment per biopsy episode | CPT 88305 per specimen (14 or 11 × US$70.14) | HCPCS G0416 once per patient (US$356.72) |
+| 2 | Biopsy episode, systematic / PSMA arm | US$2,675 / 2,461 | US$2,125 / 2,049 |
+| 3 | Scenarios | 43 | 45: pathology paid per specimen (v7 base case) and follow-up cost of the Yun supplement added |
+| 4 | One-way range of `pet_p_cs` | 0.0923–0.1535 (origin unclear) | 0.0893–0.1603 (Wilson 95% CI of 39/324, like the other PRIMARY2 ranges) |
+| 5 | Urinary retention per biopsy | 0.015 (Stefanova only) | 23/2055 = 0.0112, pooled from three transperineal series |
+| 6 | Follow-up cost after treatment | US$2,030 (Yun 2023 supplement, 1,776 in US$ 2020) | US$1,540 (Yun 2023 Table 2, 1,353 in US$ 2020) |
 
 Model structure, all other inputs and the random seeds are unchanged.

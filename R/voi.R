@@ -1,4 +1,4 @@
-# PRIMARY2 cost-effectiveness model, R re-implementation
+# PRIMARY2 cost-effectiveness model
 # Value of information (model_specification.md, section 13)
 
 EVPPI_GROUPS <- list(
@@ -10,8 +10,8 @@ EVPPI_GROUPS <- list(
   "Treatment allocation" = c("low_p_as", "int_p_as", "p_rp_given_tx", "high_p_rp", "p_as_to_tx"),
   "Utilities and decrement durations" = c("du_as", "dur_as", "du_tx_year1_rp", "du_tx_year1_rt", "du_adt",
                                           "du_tx_longterm", "dur_post", "du_biopsy", "du_diag", "u_base", "u_met"),
-  "Costs" = c("c_pet", "c_biopsy_sys", "c_biopsy_tgt", "c_as_year1", "c_as_year", "c_rp", "c_rt", "c_rt_adt",
-              "c_fu_year", "c_met_year", "c_eol_pca", "c_psa_fu_year"),
+  "Costs" = c("c_pet", "c_biopsy_sys", "c_biopsy_tgt", "c_as_year1", "c_as_year", "c_as_late", "c_rp", "c_rt",
+              "c_rp_high", "c_rt_adt", "c_fu_year", "c_met_year", "c_eol_pca", "c_psa_fu_year"),
   "Biopsy complications" = c("p_infect_hosp", "p_retention", "p_ed_visit", "du_infect", "du_retention",
                              "c_infect_hosp", "c_retention", "c_ed_visit")
 )

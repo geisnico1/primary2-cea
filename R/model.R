@@ -1,4 +1,4 @@
-# PRIMARY2 cost-effectiveness model, R re-implementation
+# PRIMARY2 cost-effectiveness model
 # Model engine, written from model_specification.md (sections 2 and 4-10)
 
 u_age <- function(p, a) max(0, p$u_base - p$u_age_decline_per_year * max(0, a - 65))

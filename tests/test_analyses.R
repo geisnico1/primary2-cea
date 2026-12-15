@@ -1,4 +1,4 @@
-# Stage B: deterministic analyses vs Python model v7 (model_specification.md, sections 11 and 14)
+# Stage B: deterministic analyses vs Python model (model_specification.md, sections 11 and 14)
 # Run from the R model folder:  Rscript tests/run_tests.R
 
 PY_RESULTS <- REFS$results
@@ -56,9 +56,9 @@ testthat::test_that("QALY decomposition (spec 11.2)", {
   expect_table(det$qaly_decomposition, read_py("qaly_decomposition.csv"), "component", label = "decomp")
 })
 
-testthat::test_that("43 scenarios plus base case (spec 11.3)", {
+testthat::test_that("45 scenarios plus base case (spec 11.3)", {
   pyt <- read_py("scenarios.csv")
-  testthat::expect_equal(nrow(det$scenarios), 44)
+  testthat::expect_equal(nrow(det$scenarios), 46)
   testthat::expect_identical(det$scenarios$scenario, pyt$scenario)   # names and order
   expect_table(det$scenarios, pyt, "scenario", thr_cols = c("thr100", "thr150"), label = "scenarios")
 })

@@ -1,4 +1,4 @@
-# Deterministic analyses of the R re-implementation (stage B) -> results/
+# Deterministic analyses of the R model (stage B) -> results/
 # Usage (from the R model folder):  Rscript run_analyses.R      (needs jsonlite for summary_deterministic.json)
 .libPaths(c(Sys.getenv("R_LIBS_USER"), .libPaths()))
 for (f in c("params.R", "model.R", "scenarios.R", "analyses.R")) source(file.path("R", f), encoding = "UTF-8")

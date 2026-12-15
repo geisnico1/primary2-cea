@@ -1,6 +1,6 @@
-# Stage C: probabilistic sensitivity analysis vs Python model v7 (model_specification.md, section 12)
+# Stage C: probabilistic sensitivity analysis vs Python model (model_specification.md, section 12)
 # (a) exact: R model on the Python draws; (b) R's own sampler vs theoretical moments;
-# (c) statistical: R's own PSA vs Python PSA. Takes about 4 minutes.
+# (c) statistical: R's own probabilistic analysis vs that of Python. Takes about 4 minutes.
 # Needs the Python draws and per-draw results (psa_draws.csv, psa.csv; see R/reference.R).
 
 PY_RESULTS <- REFS$results
@@ -20,7 +20,7 @@ testthat::test_that("(a) R model on the Python draws reproduces every draw", {
   testthat::expect_lt(max(abs(R_py$pet_qaly - Y$pet_qaly) / Y$pet_qaly), 1e-12)
 })
 
-testthat::test_that("(a) PSA summary and CEAC equal Python summary.json and ceac.csv", {
+testthat::test_that("(a) probabilistic summary and CEAC equal Python summary.json and ceac.csv", {
   s <- unlist(psa_summary(R_py)); ref <- unlist(py_sum)[names(s)]
   testthat::expect_false(anyNA(ref))
   testthat::expect_lt(max(abs(s - ref) / pmax(abs(ref), 1e-12)), 1e-9)
@@ -30,7 +30,7 @@ testthat::test_that("(a) PSA summary and CEAC equal Python summary.json and ceac
   testthat::expect_equal(ce$p_pet_ce, ce_py$p_pet_ce, tolerance = 1e-12)
 })
 
-testthat::test_that("(a) PSA variants for the HR of undetected low-grade cancer equal Python (spec 12.1)", {
+testthat::test_that("(a) probabilistic variants for the HR of undetected low-grade cancer equal Python (spec 12.1)", {
   v <- psa_hr_variants(p0, X)
   ref <- utils::read.csv(file.path(PY_RESULTS, "psa_hr_variants.csv"), check.names = FALSE)
   testthat::expect_identical(v$variant, ref$variant)
@@ -56,18 +56,22 @@ testthat::test_that("(b) R sampler matches the distributions of spec 12 (moments
   th$hr_und_low <- ln(1, 0.314)
   th$pet_p_biopsy <- bt(165, 159); th$soc_share_high <- bt(16, 35); th$pet_share_high <- bt(14, 25)
   th$soc_p_cs <- bt(51, 243); th$soc_p_ins <- bt(105, 189)
+  th$pet_p_ins <- bt(46, 278)                       # never capped in practice
+  th$dur_as <- c(7, 2); th$dur_post <- c(9, 3)      # clipping is negligible
   for (k in names(th)) {
     z <- (mean(D[[k]]) - th[[k]][1]) / (th[[k]][2] / sqrt(nrow(D)))
     testthat::expect_lt(abs(z), z_tol, label = paste(k, "mean"))
     testthat::expect_lt(abs(sd(D[[k]]) / th[[k]][2] - 1), 0.05, label = paste(k, "sd"))
   }
+  # pet_p_cs is capped at soc_p_cs in about 3% of draws, so its mean lies slightly below Beta(39, 285)
+  testthat::expect_lt(abs(mean(D$pet_p_cs) / (39 / 324) - 1), 0.015)
   testthat::expect_identical(D$hr_und_int, D$hr_und_high)
   testthat::expect_true(all(D$pet_p_cs <= D$soc_p_cs) && all(D$pet_p_ins <= D$soc_p_ins))
   testthat::expect_true(all(D$dur_as >= 1 & D$dur_as <= 20) && all(D$dur_post >= 0 & D$dur_post <= 25))
   testthat::expect_lt(abs(median(D$hr_und_low) - 1), 0.02)
 })
 
-testthat::test_that("(c) R's own PSA agrees statistically with the Python PSA", {
+testthat::test_that("(c) R's own probabilistic analysis agrees statistically with that of Python", {
   R_own <- run_psa(p0, D)
   z <- function(a, b) (mean(a) - mean(b)) / sqrt(var(a) / length(a) + var(b) / length(b))
   # 4 SE: the Python sample (seed 20261021) itself lies about +2.3 SE above other seeds for d_qaly

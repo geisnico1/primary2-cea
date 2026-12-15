@@ -1,13 +1,13 @@
-# PRIMARY2 cost-effectiveness model, R re-implementation
-# Location of the reference results of the original implementation (Python model v7), used by the tests and
+# PRIMARY2 cost-effectiveness model
+# Location of the reference results of the original implementation (Python model), used by the tests and
 # by run_psa.R --python-draws. Searched in this order:
 #   1. environment variable PRIMARY2_REFERENCE_DIR (one folder with all files)
-#   2. tests/reference_python_v7/ (repository layout; draws stored gzip-compressed)
+#   2. tests/reference_python/ (repository layout; draws stored gzip-compressed)
 #   3. project layout: ../primary2_cea_python/results/
 
 reference_dirs <- function(root = ".") {
   env <- Sys.getenv("PRIMARY2_REFERENCE_DIR", unset = "")
-  repo <- file.path(root, "tests", "reference_python_v7")
+  repo <- file.path(root, "tests", "reference_python")
   if (nzchar(env)) {
     d <- list(results = env, draws = env)
   } else if (file.exists(file.path(repo, "summary.json"))) {
@@ -17,7 +17,7 @@ reference_dirs <- function(root = ".") {
     d <- list(results = py, draws = py)
   }
   if (!file.exists(file.path(d$results, "summary.json")))
-    stop("Reference results of the Python model v7 not found; set PRIMARY2_REFERENCE_DIR")
+    stop("Reference results of the Python model not found; set PRIMARY2_REFERENCE_DIR")
   lapply(d, normalizePath, mustWork = FALSE)
 }
 

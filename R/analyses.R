@@ -1,4 +1,4 @@
-# PRIMARY2 cost-effectiveness model, R re-implementation
+# PRIMARY2 cost-effectiveness model
 # Deterministic analyses (model_specification.md, section 11) and verification checks (section 14)
 
 WTP_LIST <- c(50000, 100000, 150000)

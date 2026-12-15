@@ -1,4 +1,4 @@
-# PRIMARY2 cost-effectiveness model, R re-implementation
+# PRIMARY2 cost-effectiveness model
 # Scenarios (model_specification.md, section 11.3) and one-way ranges (section 11.4)
 
 fmt_usd0 <- function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
@@ -46,6 +46,8 @@ SCENARIOS <- list(
     p, c_biopsy_sys = BX_SYS[["office"]], c_biopsy_tgt = BX_TGT[["office"]]),
   "Hospital-outpatient biopsies only" = function(p) modify(
     p, c_biopsy_sys = BX_SYS[["hopd"]], c_biopsy_tgt = BX_TGT[["hopd"]]),
+  "Pathology paid per specimen (CPT 88305; 14 vs 11 specimens)" = function(p) modify(
+    p, c_biopsy_sys = BX_PER_SPECIMEN$mean_sys, c_biopsy_tgt = BX_PER_SPECIMEN$mean_tgt),
   "PI-RADS 3 subgroup (csPCa 19.5 % vs 13.6 %, exploratory)" = function(p) modify(
     p, soc_p_cs = 29 / 149, pet_p_cs = 24 / 176),
   "PI-RADS 2 subgroup (csPCa 12.2 % vs 9.7 %, exploratory)" = function(p) modify(
@@ -61,6 +63,9 @@ SCENARIOS <- list(
     modify, c(list(p), as.list(C_TX_PCA_YEAR))),
   "Prostate cancer-related treatment costs, cumulative over follow-up (Karsh 2026)" = function(p) do.call(
     modify, c(list(p), as.list(C_TX_PCA_CUM))),
+  # 1,776 in the supplement equals the annual cost of biochemical recurrence in US$ 2009 (Cooperberg 2013)
+  "Follow-up cost after treatment US$2,030/y (Yun 2023 supplement)" = function(p) modify(
+    p, c_fu_year = to_2026(1776, 2020)),
   "Low-overtreatment management (ISUP 1: 95 % AS; ISUP 2: 40 % AS)" = function(p) modify(
     p, low_p_as = 0.95, int_p_as = 0.40),
   "Multiplicative utility decrements (applied to age-specific norms)" = function(p) modify(p, mult_decrements = TRUE),
@@ -84,7 +89,7 @@ DSA_RANGES <- list(
   c_pet = c(C_PET_LO, C_PET_HI),
   c_biopsy_sys = c(BX_SYS[["office"]], BX_SYS[["hopd"]]),
   c_biopsy_tgt = c(BX_TGT[["office"]], BX_TGT[["hopd"]]),
-  pet_p_cs = c(0.0923, 0.1535),
+  pet_p_cs = c(0.0893, 0.1603),   # Wilson 95% CI, as for the other PRIMARY2 proportions
   soc_p_cs = c(0.1341, 0.2212),
   pet_p_ins = c(0.1077, 0.1842),
   soc_p_ins = c(0.3047, 0.4132),

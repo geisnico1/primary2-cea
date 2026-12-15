@@ -1,4 +1,4 @@
-# Base case of the R re-implementation. Usage (from the R model folder):  Rscript run_base.R
+# Base case of the R model. Usage (from the R model folder):  Rscript run_base.R
 source("R/params.R")
 source("R/model.R")
 

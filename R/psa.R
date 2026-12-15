@@ -1,4 +1,4 @@
-# PRIMARY2 cost-effectiveness model, R re-implementation
+# PRIMARY2 cost-effectiveness model
 # Probabilistic sensitivity analysis (model_specification.md, section 12)
 
 PSA_N <- 10000

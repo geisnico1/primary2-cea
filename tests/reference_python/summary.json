@@ -1,0 +1,153 @@
+{
+ "base": {
+  "soc_cost": 31674.875396020103,
+  "pet_cost": 31846.862080597133,
+  "soc_qaly": 11.411149031001353,
+  "pet_qaly": 11.477305376146631,
+  "soc_ly": 14.676978065379508,
+  "pet_ly": 14.666945655870553,
+  "d_cost": 171.98668457703025,
+  "d_qaly": 0.0661563451452789,
+  "icer": 2599.7005154887047,
+  "nmb100": 6443.64782995086,
+  "nmb150": 9751.465087214805,
+  "soc_met": 0.052954713052812685,
+  "pet_met": 0.05456939154737782,
+  "soc_pcad": 0.039027804412796775,
+  "pet_pcad": 0.04030958021459644,
+  "soc_bx": 1.0,
+  "pet_bx": 0.5092592592592593,
+  "soc_det_cs": 0.17346938775510204,
+  "pet_det_cs": 0.12037037037037036,
+  "soc_det_ins": 0.35714285714285715,
+  "pet_det_ins": 0.1419753086419753,
+  "pet_und_cs": 0.05309901738473167,
+  "soc_und_cs": 0.0,
+  "soc_diag_cost": 8936.299820286711,
+  "pet_diag_cost": 9095.772561540567,
+  "soc_treated_now": 0.2925170068027211,
+  "pet_treated_now": 0.1617283950617284,
+  "soc_tx_later": 0.16404508116073196,
+  "pet_tx_later": 0.20711042376778657
+ },
+ "threshold_price": {
+  "50000": 7316.790572686907,
+  "100000": 10624.60782995085,
+  "150000": 13932.425087214791
+ },
+ "cost_components": {
+  "c_diag": [
+   2150.520908722084,
+   5237.39527758995
+  ],
+  "c_tx0": [
+   6785.7789115646265,
+   3858.3772839506173
+  ],
+  "c_as": [
+   1683.5452835036474,
+   1129.5332692561235
+  ],
+  "c_fu": [
+   5077.530454592963,
+   3757.366562597909
+  ],
+  "c_tx_later": [
+   2857.544647053853,
+   3682.6144407207685
+  ],
+  "c_met": [
+   12258.633757644993,
+   12692.179664009822
+  ],
+  "c_eol": [
+   262.4271838532765,
+   271.8155483724365
+  ],
+  "c_psafu": [
+   598.894249084663,
+   1217.5800340995095
+  ]
+ },
+ "tx_cost_breakeven": {
+  "episode": 1.0818075823235431,
+  "episode_and_followup": 1.0536387308152206
+ },
+ "dsa_min_nmb": -15.143605672456488,
+ "psa": {
+  "mean_d_cost": 294.27711575898195,
+  "mean_d_qaly": 0.0637833160491714,
+  "ci_d_cost": [
+   -2775.928756767526,
+   3430.988852590973
+  ],
+  "ci_d_qaly": [
+   0.017071765049949762,
+   0.1180252512151163
+  ],
+  "p_ce_50k": 0.8782,
+  "p_ce_100k": 0.9558,
+  "p_ce_150k": 0.9745,
+  "p_dq_pos": 0.9942,
+  "p_dc_neg": 0.4321,
+  "quadrants": {
+   "NE": 0.5621,
+   "SE": 0.4321,
+   "NW": 0.0058,
+   "SW": 0.0
+  }
+ },
+ "voi": [
+  {
+   "wtp": 50000,
+   "evpi": 158.10137276650084,
+   "PRIMARY2 diagnostic outcomes": 1.7865457219672862,
+   "Missed and undetected cancer (HRs, detection, upgrading)": 49.89783530614386,
+   "Metastasis and survival rates": 0.0,
+   "Treatment allocation": 0.0,
+   "Utilities and decrement durations": 0.10119411856248917,
+   "Costs": 3.3276265323652297,
+   "Biopsy complications": 0.0
+  },
+  {
+   "wtp": 100000,
+   "evpi": 77.93436607783497,
+   "PRIMARY2 diagnostic outcomes": 0.0,
+   "Missed and undetected cancer (HRs, detection, upgrading)": 19.908453791086686,
+   "Metastasis and survival rates": 0.0,
+   "Treatment allocation": 0.0,
+   "Utilities and decrement durations": 0.03400170737040753,
+   "Costs": 0.0,
+   "Biopsy complications": 0.0
+  },
+  {
+   "wtp": 150000,
+   "evpi": 59.71515846780858,
+   "PRIMARY2 diagnostic outcomes": 0.0,
+   "Missed and undetected cancer (HRs, detection, upgrading)": 14.31636457960667,
+   "Metastasis and survival rates": 0.0,
+   "Treatment allocation": 0.0,
+   "Utilities and decrement durations": 0.0,
+   "Costs": 0.0,
+   "Biopsy complications": 0.0
+  }
+ ],
+ "hr_low_nmb_zero": 2.073206009335485,
+ "hr_low_dqaly_zero": 2.7061505924366713,
+ "hr_cs_nmb_zero": 7.415464623130313,
+ "hr_cs_dqaly_zero": 10.807931864119412,
+ "six_month": {
+  "soc_cost": 9202.626350898956,
+  "pet_cost": 9329.661450429456,
+  "soc_qloss": 0.0568918691445803,
+  "pet_qloss": 0.030450055143342855
+ },
+ "vs_random": {
+  "d_cost": 3407.969881953977,
+  "d_qaly": 0.014034856972834575,
+  "icer": 242821.84624683642,
+  "pet_value_100k": 2176.4758153294806,
+  "rnd_det_cs": 0.08834089191232049,
+  "rnd_det_ins": 0.1818783068783069
+ }
+}

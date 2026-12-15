@@ -4,7 +4,7 @@ Model-based cost-utility analysis of [68Ga]Ga-PSMA-11 PET/CT-directed biopsy com
 transperineal biopsy in biopsy-naive men with suspected prostate cancer, based on the randomised PRIMARY2 trial
 (Buteau et al., Lancet Oncol 2026;27:839–48). US healthcare sector perspective with Medicare payments.
 
-> **Status:** model version 7 (14 December 2026), accompanying a manuscript in preparation for the *European
+> **Status:** model version 7.1 (15 December 2026), accompanying a manuscript in preparation for the *European
 > Journal of Nuclear Medicine and Molecular Imaging*. Citation details will be added on publication. Reporting
 > follows CHEERS 2022.
 
@@ -26,13 +26,14 @@ takes about 6 minutes on a multi-core computer; the base case alone (`Rscript ru
 | --- | --- |
 | `R/params.R` | All base-case inputs, derived PET/CT and biopsy costs (sources in `docs/model_specification.md`, section 3) |
 | `R/model.R` | Decision tree (diagnostic phase) and lifetime Markov cohort model; comparison of the two strategies |
-| `R/scenarios.R` | The 43 scenarios and the ranges of the one-way sensitivity analysis |
+| `R/scenarios.R` | The 45 scenarios and the ranges of the one-way sensitivity analysis |
 | `R/analyses.R` | Threshold scan payment, QALY decomposition, one-way and two-way analyses, hazard-ratio analyses, time horizons, starting ages, break-even treatment cost, hypothetical comparator strategies, verification checks |
 | `R/psa.R` | Probabilistic sensitivity analysis (distributions, sampling, summary, acceptability curve, alternative assumptions for the hazard ratio of undetected low-grade cancer) |
 | `R/voi.R` | Expected value of perfect information, overall and by parameter group (GAM metamodel) |
+| `R/figure_model.R` | Figure 1 (structure of the model), drawn from the decision tree and the input values |
 | `R/reference.R` | Locates the reference results of the Python implementation for the tests |
 | `data/lifetable_us_male_2023.csv` | US life table 2023, males (NCHS) |
-| `run_base.R`, `run_analyses.R`, `run_psa.R`, `run_voi.R`, `run_figures.R` | Individual analyses and figures 2–4; `run_all.R` runs all of them |
+| `run_base.R`, `run_analyses.R`, `run_psa.R`, `run_voi.R`, `run_figures.R` | Individual analyses and figures 1–4; `run_all.R` runs all of them |
 | `tests/` | Comparison with the Python implementation (see «Verification») |
 | `docs/model_specification.md` | Complete, language-independent description of the model: every input, equation and analysis |
 
@@ -65,12 +66,14 @@ cost-effectiveness ratio; net monetary benefit at US$50,000, 100,000 and 150,000
 - PSMA PET/CT US$4,181: facility payment (APC 5594) US$1,460.92, professional component US$109.56,
   radiopharmaceutical US$2,610.48 (mean of [68Ga]Ga-gozetotide and [18F]piflufolastat); range across agents
   US$3,383–7,443.
+- Biopsy episode (Medicare 2026, weighted mean: 50% office, 25% ambulatory surgical centre, 25% hospital outpatient): US$2,125
+  (systematic) and US$2,049 (PSMA pathway); pathology billed once per patient with HCPCS G0416.
 - Missed csPCa: metastasis hazard ratio 1.59 while undetected (PIVOT), diagnosed at 25% per year.
   Undetected low-grade cancer: no excess hazard, diagnosed at 5% per year.
 - Utility decrements and durations from the ERSPC quality-of-life analysis (Heijnsdijk et al. 2012), subtracted
   from age-specific norms.
 
-**Analyses:** base case; 43 scenarios including a pessimistic and an optimistic composite; one-way sensitivity
+**Analyses:** base case; 45 scenarios including a pessimistic and an optimistic composite; one-way sensitivity
 analysis (39 parameters); threshold analyses for the scan payment and the hazard ratios; results at 6 months,
 2, 5, 10 and 20 years and for starting ages 55–75; probabilistic sensitivity analysis (10,000 iterations);
 expected value of perfect information.
@@ -80,7 +83,7 @@ expected value of perfect information.
   and are not modelled.
 - Undetected low-grade cancer is diagnosed at 5% per year (the most influential parameter in the one-way analysis) and
   carries no excess metastasis hazard in the base case (the PSMA pathway remains cost-effective up to a hazard ratio
-  of 2.18).
+  of 2.07).
 - Treatment costs are approximated by one year of all-cause Medicare costs after treatment initiation.
 - No disutility for an unresolved suspicion and no benefit from the reassurance of a negative scan.
 - Further modelling choices are listed in `docs/model_specification.md`, section 16.
@@ -89,21 +92,22 @@ expected value of perfect information.
 
 | | Systematic biopsy | PSMA pathway | Difference |
 | --- | --- | --- | --- |
-| Costs (US$ 2026) | 33,619 | 33,177 | −442 |
+| Costs (US$ 2026) | 31,675 | 31,847 | +172 |
 | QALYs | 11.411 | 11.477 | +0.066 |
 | Life years, undiscounted | 20.639 | 20.622 | −0.017 |
 
 Per 1,000 men, the PSMA pathway avoids 491 first biopsies, 215 low-grade diagnoses and 131 immediate radical
-treatments, with 1.6 additional metastases and 1.3 additional prostate cancer deaths. It remains cost-effective
-up to a scan payment of US$11,239 at US$100,000 per QALY, and in 41 of 43 scenarios. Probabilistic analysis:
-mean incremental cost −US$319 (95% credible interval −3,585 to 2,909), +0.063 QALYs, probability of
-cost-effectiveness 91.4%, 96.8% and 97.9% at US$50,000, 100,000 and 150,000 per QALY.
+treatments, with 1.6 additional metastases and 1.3 additional prostate cancer deaths. The incremental
+cost-effectiveness ratio is about US$2,600 per QALY. The pathway remains cost-effective up to a scan payment of
+US$10,625 at US$100,000 per QALY, and in 42 of 45 scenarios. Probabilistic analysis:
+mean incremental cost US$286 (95% credible interval −2,738 to 3,486), +0.063 QALYs, probability of
+cost-effectiveness 87.7%, 95.7% and 97.4% at US$50,000, 100,000 and 150,000 per QALY.
 
 ## Verification
 
 The model is implemented twice, in R and in Python (double programming, based on `docs/model_specification.md`).
 This repository contains the R version. It is compared with the results of the Python version, which are stored in
-`tests/reference_python_v7/`:
+`tests/reference_python/`:
 
 | Stage | Content | Agreement |
 | --- | --- | --- |
@@ -122,7 +126,13 @@ repeats the analysis on the Python draws.
 treatment cost), `base_case_strategies.csv` (absolute results, discounted and undiscounted),
 `scenarios.csv`, `dsa.csv`, `twoway_price_detection.csv`, `qaly_decomposition.csv`, `horizons.csv`, `ages.csv`,
 `hr_series.csv`, `hr_cs_series.csv`, `three_strategies.csv`; probabilistic analysis `summary_psa.json`,
-`psa.csv`, `ceac.csv`, `psa_hr_variants.csv`, `voi.csv`; `figures/` (Fig. 2–4, TIFF, 300 dpi).
+`psa.csv`, `ceac.csv`, `psa_hr_variants.csv`, `voi.csv`; `figures/` (Fig. 1–4, TIFF at 600 dpi and PDF).
+
+## Changes from version 7.0
+
+Pathology billed once per patient (HCPCS G0416) instead of per specimen; follow-up cost after treatment US$1,540 instead
+of US$2,030 per year; urinary retention pooled over three studies (23/2,055); two scenarios added with the previous cost
+assumptions. Details: `docs/model_specification.md`, section 18.
 
 ## Changes from version 6
 

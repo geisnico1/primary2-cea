@@ -30,7 +30,7 @@ jsonlite::write_json(c(list(draws = label, n = nrow(draws), r_version = R.versio
                      file.path("results", paste0("summary_psa", sfx, ".json")),
                      digits = NA, auto_unbox = TRUE, pretty = TRUE)
 
-cat(sprintf("PSA, %s: mean d_cost US$%.0f (95%% CrI %.0f to %.0f), mean d_qaly %.3f\n",
+cat(sprintf("Probabilistic analysis, %s: mean d_cost US$%.0f (95%% CrI %.0f to %.0f), mean d_qaly %.3f\n",
             label, s$mean_d_cost, s$ci_d_cost[1], s$ci_d_cost[2], s$mean_d_qaly))
 cat(sprintf("P(cost-effective) at 50k / 100k / 150k: %.1f%% / %.1f%% / %.1f%%\n",
             100 * s$p_ce_50k, 100 * s$p_ce_100k, 100 * s$p_ce_150k))
